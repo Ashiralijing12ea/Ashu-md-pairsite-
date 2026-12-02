@@ -252,7 +252,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
     <div class="badges up" style="--d:.1s"><span class="badge b-gold"><svg class="ico " aria-hidden="true"><use href="#i-crown"/></svg>VIP edition</span><span class="badge b-blue"><svg class="ico " aria-hidden="true"><use href="#i-verified"/></svg>Verified bot</span><span class="badge b-vio"><svg class="ico " aria-hidden="true"><use href="#i-devices"/></svg>Multi-device</span></div>
     <h1 class="up" style="--d:.2s">ASHU-MD<br><span class="tg">WhatsApp Bot</span></h1>
     <p class="sub up" style="--d:.3s">Music, downloads, AI and group tools inside your own chats. Link the bot with a pair code in seconds. No QR scan and no app to install.</p>
-    <div class="cta up" style="--d:.4s"><a class="btn" href="#pair">Generate pair code <svg class="ico " aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn alt" href="https://whatsapp.com/channel/0029Vb8uXla9xVJkaMy2ih0x" target="_blank" rel="noopener"><svg class="ico " aria-hidden="true"><use href="#i-chat"/></svg>Join channel</a></div>
+    <div class="cta up" style="--d:.4s"><a class="btn" href="#pair">Generate pair code <svg class="ico " aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn alt" href="https://whatsapp.com/channel/0029VbD9LYzGehEHsC9z552d" target="_blank" rel="noopener"><svg class="ico " aria-hidden="true"><use href="#i-chat"/></svg>Join channel</a></div>
     <div class="minis up" style="--d:.5s">
       <div class="card mini"><b><span data-count="100">0</span>+</b><span>Commands</span></div>
       <div class="card mini"><b>24/7</b><span>Uptime focus</span></div>
@@ -307,7 +307,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 <section id="music"><div class="wrap">
   <div class="card music rv" id="player">
     <div class="disc" aria-hidden="true"></div>
-    <div class="mi"><span class="badge b-vio"><svg class="ico " aria-hidden="true"><use href="#i-music"/></svg>Ambient player</span><h3>Ashu chill loop</h3><p>Generated live in your browser while you set up.</p>
+    <div class="mi"><span class="badge b-vio"><svg class="ico " aria-hidden="true"><use href="#i-music"/></svg>Ambient player</span><h3>Ashu chill loop</h3><p>Press play and enjoy the music while you set up.</p>
       <div class="eq" aria-hidden="true"><b></b><b style="animation-delay:-.2s"></b><b style="animation-delay:-.5s"></b><b style="animation-delay:-.1s"></b><b style="animation-delay:-.7s"></b><b style="animation-delay:-.3s"></b><b style="animation-delay:-.6s"></b><b style="animation-delay:-.4s"></b><b style="animation-delay:-.8s"></b><b style="animation-delay:-.15s"></b></div>
       <button class="btn" id="playBtn" type="button">▶ Play</button></div>
   </div>
@@ -330,7 +330,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <div class="badges"><span class="badge b-gold"><svg class="ico " aria-hidden="true"><use href="#i-crown"/></svg>Founder</span><span class="badge b-blue"><svg class="ico " aria-hidden="true"><use href="#i-verified"/></svg>Verified</span><span class="badge b-green"><span class="dot js-dot"></span>Available</span></div>
       <h2>Talk to ASHU-MD</h2>
       <p>Questions, support or a custom bot? Message the founder directly on WhatsApp.</p>
-      <div class="cta"><a class="btn" href="https://wa.me/923199047305" target="_blank" rel="noopener"><svg class="ico " aria-hidden="true"><use href="#i-chat"/></svg>Contact owner</a><a class="btn alt" href="https://whatsapp.com/channel/0029Vb8uXla9xVJkaMy2ih0x" target="_blank" rel="noopener">WhatsApp channel</a></div>
+      <div class="cta"><a class="btn" href="https://wa.me/923227994816" target="_blank" rel="noopener"><svg class="ico " aria-hidden="true"><use href="#i-chat"/></svg>Contact owner</a><a class="btn alt" href="https://whatsapp.com/channel/0029VbD9LYzGehEHsC9z552d" target="_blank" rel="noopener">WhatsApp channel</a></div>
     </div>
   </div>
 </div></section>
@@ -413,11 +413,26 @@ let ac=null,timer=null,on=false,step=0;
 const scale=[261.63,293.66,329.63,392,440,523.25,587.33,659.25],pat=[0,2,4,5,4,2,3,1,0,2,4,7,5,4,2,1];
 function note(f,t,d,type,g){const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.03);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d+.05)}
 function tick(){const t=ac.currentTime+.05,i=pat[step%pat.length];note(scale[i],t,.5,'triangle',.07);if(step%4===0)note(scale[i]/2,t,1.6,'sine',.08);step++}
+/* custom song: put your file at assets/song.mp3 (or change SONG_FILE) */
+const SONG_FILE='assets/song.mp3';
+let song=new Audio(SONG_FILE),songOk=true;song.loop=true;song.preload='auto';
+song.addEventListener('error',()=>{songOk=false});
+function setUI(){$('player').classList.toggle('playing',on);$('playBtn').textContent=on?'❚❚ Pause':'▶ Play'}
 $('playBtn').addEventListener('click',()=>{
-  if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
-  on=!on;$('player').classList.toggle('playing',on);$('playBtn').textContent=on?'❚❚ Pause':'▶ Play';
-  if(on){ac.resume();tick();timer=setInterval(tick,360)}else clearInterval(timer);
+  on=!on;setUI();
+  if(songOk){
+    if(on){song.play().catch(()=>{songOk=false;startGen()})}else song.pause();
+  }else{ if(on)startGen();else stopGen() }
 });
+function startGen(){if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();tick();clearInterval(timer);timer=setInterval(tick,360)}
+function stopGen(){clearInterval(timer)}
+/* autoplay: try on page open; browsers block sound until the first tap/click, so retry then */
+function autoStart(){if(on)return;on=true;setUI();
+  if(songOk){song.play().catch(()=>{songOk=false;startGen()})}else startGen()}
+let armed=true;
+function onFirst(e){if(!armed)return;if(e.target.closest&&e.target.closest('#playBtn')){armed=false;['pointerdown','touchstart','keydown','click'].forEach(x=>removeEventListener(x,onFirst,true));return}armed=false;['pointerdown','touchstart','keydown','click'].forEach(e=>removeEventListener(e,onFirst,true));autoStart()}
+song.play().then(()=>{armed=false;on=true;setUI()}).catch(()=>{
+  ['pointerdown','touchstart','keydown','click'].forEach(e=>addEventListener(e,onFirst,true))});
 </script>
 </body>
 </html>
