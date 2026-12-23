@@ -521,7 +521,7 @@ $('pairForm').addEventListener('submit',async e=>{
     const d=await getCode(n);
     if(d.code){showCode(d.code);toast('Pair code generated');cooldown();return}
     if(d.status==='reconnecting'){showInf("This number is already linked and is reconnecting automatically. If it doesn't come online in a minute, use Force new code.")}
-    else if(d.status==='already_connected'){showInf('This number is already connected and online.')}
+    else if(d.status==='already_connected'){showInf('Server still has an old session for this number. Use Force new code to reset it.');if(confirm('The server says this number is already connected. Is this your number, and do you want to reset it and get a new code?'))forceBtn.click()}
     else if(d.status==='connection_in_progress'){box('inf','A pairing attempt is already running. Please wait a moment and try again.')}
     else throw new Error(d.error||d.message||'Failed to generate code');
   }catch(err){showErr(err.message||'Failed to generate code');toast(err.message||'Failed',1)}
@@ -530,8 +530,9 @@ $('pairForm').addEventListener('submit',async e=>{
 forceBtn.addEventListener('click',async()=>{
   if(!last)return;forceBtn.disabled=true;forceBtn.textContent='Resetting…';
   try{
-    const d=await api('/disconnect?number='+last).catch(()=>({status:'success'}));
-    if(d.status!=='success')throw new Error(d.message||d.error||'Could not clear old session');
+    const r=await fetch(BACKEND_URL+'/api/pair-reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:last})});
+    const d=await r.json().catch(()=>({}));
+    if(d.status!=='reset'&&d.status!=='success')throw new Error(d.message||d.error||'Could not clear old session');
     await new Promise(r=>setTimeout(r,1500));
     const c=await getCode(last);
     if(c.code){showCode(c.code);forceBtn.classList.add('hide');toast('New pair code generated');cooldown()}
